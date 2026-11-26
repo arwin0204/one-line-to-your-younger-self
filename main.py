@@ -13,6 +13,15 @@ ENTRY = (
     "will feed your family tomorrow \u2014 keep welding."
 )
 
+DEFAULT_OUTPUT_DIR = "/output"
+ENTRY_FILENAME = "entry.txt"
+
+
+def resolve_output_path() -> str:
+    """Return the entry file path, honouring the grader's output dir."""
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", DEFAULT_OUTPUT_DIR)
+    return os.path.join(out_dir, ENTRY_FILENAME)
+
 # The gate: /output/entry.txt must be UTF-8 text of 1 to 200 characters,
 # not only white space, a single line. Fail loudly here rather than
 # shipping an invalid entry.
@@ -22,9 +31,8 @@ assert ENTRY.strip(), "entry must not be only white space"
 
 
 def main() -> None:
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
+    path = resolve_output_path()
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         f.write(ENTRY + "\n")
 
